@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Anthony Chiweokwu Oyiboka - Scientific Calculator</title>
+<style>
+body {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 100vh;
+    background: linear-gradient(135deg, #007bff, #00d4ff);
+    margin: 0;
+}
+.calculator {
+    background: #f4f4f4;
+    padding: 20px;
+    border-radius: 15px;
+    box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+    max-width: 400px;
+    width: 100%;
+}
+.calculator h2 {
+    text-align: center;
+    color: #007bff;
+    margin-bottom: 15px;
+    font-size: 1.5em;
+}
+.display {
+    background: #222;
+    color: #fff;
+    font-size: 2em;
+    padding: 15px;
+    border-radius: 10px;
+    text-align: right;
+    overflow-x: auto;
+    margin-bottom: 15px;
+}
+.buttons {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 10px;
+}
+button {
+    padding: 15px;
+    font-size: 1em;
+    border: none;
+    border-radius: 10px;
+    cursor: pointer;
+    transition: all 0.2s;
+}
+button:hover {
+    transform: scale(1.05);
+}
+button.operator {
+    background-color: #007bff;
+    color: white;
+}
+button.number {
+    background-color: #e0e0e0;
+}
+button.special {
+    background-color: #ff6666;
+    color: white;
+}
+button.equal {
+    background-color: #00d4ff;
+    color: white;
+    grid-column: span 2;
+}
+</style>
+</head>
+<body>
+
+<div class="calculator">
+    <h2>Anthony Chiweokwu Oyiboka</h2>
+    <div class="display" id="display">0</div>
+    <div class="buttons">
+        <button class="special" id="clear">C</button>
+        <button class="special" id="delete">⌫</button>
+        <button class="operator" data-operator="^">x²</button>
+        <button class="operator" data-operator="sqrt">√</button>
+        <button class="operator" data-operator="%">%</button>
+
+        <button class="operator" data-operator="sin">sin</button>
+        <button class="operator" data-operator="cos">cos</button>
+        <button class="operator" data-operator="tan">tan</button>
+        <button class="operator" data-operator="/">÷</button>
+        <button class="operator" data-operator="*">×</button>
+
+        <button class="number" data-number="7">7</button>
+        <button class="number" data-number="8">8</button>
+        <button class="number" data-number="9">9</button>
+        <button class="operator" data-operator="-">−</button>
+        <button class="operator" data-operator="+">+</button>
+
+        <button class="number" data-number="4">4</button>
+        <button class="number" data-number="5">5</button>
+        <button class="number" data-number="6">6</button>
+        <button class="number" data-number="1">1</button>
+        <button class="number" data-number="2">2</button>
+
+        <button class="number" data-number="3">3</button>
+        <button class="number" data-number="0">0</button>
+        <button class="number" data-number=".">.</button>
+        <button class="equal" id="equals">=</button>
+    </div>
+</div>
+
+<script>
+let display = document.getElementById('display');
+let currentInput = '';
+let operator = '';
+let firstOperand = null;
+
+const updateDisplay = () => {
+    display.textContent = currentInput || '0';
+};
+
+const clearAll = () => {
+    currentInput = '';
+    operator = '';
+    firstOperand = null;
+    updateDisplay();
+};
+
+const deleteLast = () => {
+    currentInput = currentInput.slice(0, -1);
+    updateDisplay();
+};
+
+const appendNumber = (num) => {
+    if(num === '.' && currentInput.includes('.')) return;
+    currentInput += num;
+    updateDisplay();
+};
+
+const chooseOperator = (op) => {
+    if(currentInput === '' && !['sin','cos','tan','sqrt'].includes(op)) return;
+    if(['sin','cos','tan','sqrt'].includes(op)){
+        operator = op;
+        calculate();
+        return;
+    }
+    if(firstOperand !== null) calculate();
+    firstOperand = parseFloat(currentInput);
+    operator = op;
+    currentInput = '';
+};
+
+const calculate = () => {
+    let result;
+    let secondOperand = parseFloat(currentInput);
+    switch(operator){
+        case '+': result = firstOperand + secondOperand; break;
+        case '-': result = firstOperand - secondOperand; break;
+        case '*': result = firstOperand * secondOperand; break;
+        case '/': result = secondOperand === 0 ? 'Error' : firstOperand / secondOperand; break;
+        case '^': result = firstOperand ** 2; break;
+        case 'sqrt': result = Math.sqrt(firstOperand || secondOperand); break;
+        case '%': result = (firstOperand * secondOperand) / 100; break;
+        case 'sin': result = Math.sin((firstOperand || secondOperand) * Math.PI / 180); break;
+        case 'cos': result = Math.cos((firstOperand || secondOperand) * Math.PI / 180); break;
+        case 'tan': result = Math.tan((firstOperand || secondOperand) * Math.PI / 180); break;
+        default: return;
+    }
+    currentInput = result.toString();
+    operator = '';
+    firstOperand = null;
+    updateDisplay();
+};
+
+// Event listeners
+document.querySelectorAll('.number').forEach(btn => btn.addEventListener('click', () => appendNumber(btn.dataset.number)));
+document.querySelectorAll('.operator').forEach(btn => btn.addEventListener('click', () => chooseOperator(btn.dataset.operator)));
+document.getElementById('clear').addEventListener('click', clearAll);
+document.getElementById('delete').addEventListener('click', deleteLast);
+document.getElementById('equals').addEventListener('click', calculate);
+
+// Keyboard support
+document.addEventListener('keydown', e => {
+    if(/\d/.test(e.key)) appendNumber(e.key);
+    if(e.key === '.') appendNumber('.');
+    if(['+','-','*','/'].includes(e.key)) chooseOperator(e.key);
+    if(e.key === 'Enter') calculate();
+    if(e.key === 'Backspace') deleteLast();
+    if(e.key.toLowerCase() === 'c') clearAll();
+});
+</script>
+
+</body>
+</html>
